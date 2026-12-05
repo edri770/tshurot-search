@@ -1,0 +1,219 @@
+<title>חיפוש בתשורות</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;800&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a scholar's tool
+   IDEA the card index of a seforim library: shelves by year, each hit a page you can open
+   PICTURE the shelf: every booklet in the collection stacked by Hebrew year, clickable to filter
+   COLOUR white ground, deep ink-blue field, gold accent for hits
+   TYPE Frank Ruhl Libre (sefer lettering) + Assistant
+   LAYOUT laptop: title and search on the blue band, shelf chart beneath across full width, results list; phone: same order stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#141824,#e9ebf2);--mute:light-dark(#5b6272,#9aa1b3);--band:light-dark(#1b2a5e,#1b2550);--bandink:#f3f1ea;--gold:light-dark(#b07d0f,#e3b54a);--hl:light-dark(#fbe7a8,#5a4512);--line:light-dark(#e3e5ec,#262b3b);--card:light-dark(#f6f7fa,#171b27);--bar:light-dark(#c9cfe0,#39415c);--barT:light-dark(#1b2a5e,#9fb2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{direction:rtl;background:var(--bg);color:var(--ink);font:16px/1.6 Assistant,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+header.band{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(22px,3.5vw,44px))}
+h1{font:800 clamp(34px,5vw,50px)/1.05 "Frank Ruhl Libre",serif;margin:0 0 6px;letter-spacing:-.01em}
+.sub{margin:0 0 18px;opacity:.85;max-width:62ch}
+form{display:flex;gap:8px;flex-wrap:wrap}
+#q{flex:1 1 320px;font:inherit;font-size:19px;padding:12px 16px;border-radius:10px;border:2px solid transparent;background:#fff;color:#141824}
+#q:focus{outline:none;border-color:var(--gold)}
+button{font:600 16px Assistant,sans-serif;padding:12px 22px;border-radius:10px;border:0;background:var(--gold);color:#1a1406;cursor:pointer;min-height:44px}
+button:hover{filter:brightness(1.08)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:15px}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.opts select{font:inherit;padding:4px 8px;border-radius:6px}
+.hint{font-size:14px;opacity:.75;margin-top:10px}
+.shelf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:end}
+.shelf h2,.res h2{font:800 22px/1.2 "Frank Ruhl Libre",serif;margin:0 0 4px}
+.cap{color:var(--mute);font-size:14px;margin:0 0 12px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;grid-column:1/-1;border-bottom:1px solid var(--line)}
+.bars div{flex:1;background:var(--bar);border-radius:2px 2px 0 0;cursor:pointer;position:relative}
+.bars div.on{background:var(--barT)}
+.bars div:hover{background:var(--gold)}
+.axis{position:relative;height:20px;grid-column:1/-1;color:var(--mute);font-size:13px}
+.axis span{position:absolute;top:0;transform:translateX(50%);white-space:nowrap}
+.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(0)}
+.stats{display:flex;gap:10px 28px;flex-wrap:wrap;margin:14px 0 0}
+.stats b{font:800 26px/1 "Frank Ruhl Libre",serif;display:block}
+.stats span{color:var(--mute);font-size:14px}
+.res{border-top:1px solid var(--line)}
+.meta{color:var(--mute);font-size:15px;margin-bottom:14px}
+.doc{padding:16px 0;border-bottom:1px solid var(--line)}
+.doc h3{margin:0;font:700 19px/1.35 Assistant,sans-serif}
+.doc h3 a{color:var(--ink);text-decoration:none}
+.doc h3 a:hover{color:var(--gold);text-decoration:underline}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute);margin-inline-start:8px;white-space:nowrap;vertical-align:2px}
+.hit{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;margin-top:10px}
+.pg{font-weight:700;color:var(--gold);white-space:nowrap;text-decoration:none}
+.pg:hover{text-decoration:underline}
+.snip{font-size:16px;line-height:1.7;overflow-wrap:anywhere}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px}
+.more{background:none;color:var(--barT);padding:6px 0;min-height:0;font-weight:600}
+.empty{padding:28px;background:var(--card);border-radius:12px;color:var(--mute)}
+.ocr{font-size:12px;color:var(--mute);margin-inline-start:6px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){.hit{grid-template-columns:1fr;gap:2px}.bars{height:80px}}
+</style>
+
+<header class="band"><div class="wrap">
+  <h1>חיפוש בתשורות</h1>
+  <p class="sub">חיפוש בתוך הטקסט של התשורות והספרים המיוחדים, לפי עמוד. מתעלם מניקוד ומגרשיים, ומוצא גם מילים עם אותיות שימוש (ו, ה, ב, ל, כ, מ, ש, ד).</p>
+  <form id="f">
+    <input id="q" type="search" placeholder='לדוגמה: "רבי לוי יצחק" או מענה הגהה' autocomplete="off" enterkeyhint="search">
+    <button>חיפוש</button>
+  </form>
+  <div class="opts">
+    <label><input type="radio" name="mode" value="text" checked> בתוך הטקסט</label>
+    <label><input type="radio" name="mode" value="title"> בשמות התשורות בלבד (כל הקטלוג)</label>
+    <label><input type="checkbox" id="whole"> מילה שלמה בלבד</label>
+    <label>מקור <select id="src"><option value="">הכל</option><option value="T">teshura.com</option><option value="D">דרייב "מאגר התשורות המסודר"</option><option value="C">מכון אוצרות</option></select></label>
+  </div>
+  <div class="hint">מירכאות כפולות מחפשות ביטוי מדויק. כמה מילים בלי מירכאות: כולן באותו עמוד.</div>
+</div></header>
+
+<section class="band"><div class="wrap shelf">
+  <div><h2>המדף לפי שנים</h2><p class="cap" id="shelfcap">כל התשורות בקטלוג לפי שנה עברית. לחיצה על עמודה מסננת לשנה.</p></div><div></div>
+  <div class="bars" id="bars"></div>
+  <div class="axis" id="axis"></div>
+  <div class="stats" id="stats"></div>
+</div></section>
+
+<section class="band res"><div class="wrap">
+  <h2 id="rh">תוצאות</h2>
+  <div class="meta" id="meta">טוען נתונים…</div>
+  <div id="out"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">הטקסט המלא: תשורות מ־teshura.com ומכון אוצרות. קובצי הדרייב חסומים להורדה, ולכן מופיעים לפי שם בלבד. עמודים סרוקים עברו זיהוי תווים (OCR) ועלולות להיות בהם שגיאות. עודכן לאחרונה: <span id="built"></span>. המאגר מתעדכן אוטומטית פעם בשבוע.</div></footer>
+
+<script>
+{
+document.documentElement.dir="rtl";document.documentElement.lang="he";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,yearF=null;
+const JUNK='[\\u0591-\\u05C7"\'״׳`’]*';
+const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const PRE='[ובהלכמשד]';
+const clean=s=>s.replace(/[֑-ׇ]/g,'').replace(/["'״׳`’]/g,'').replace(/[ךםןףץ]/g,c=>FIN[c]);
+function letterRe(ch){
+  const base=FIN[ch]||ch;
+  const alt=Object.keys(FIN).find(k=>FIN[k]===base);
+  const cls=alt?'['+base+alt+']':(/[a-z]/i.test(ch)?'['+ch.toLowerCase()+ch.toUpperCase()+']':ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  return cls+JUNK;
+}
+function wordRe(w,whole){
+  const body=[...clean(w)].map(letterRe).join('');
+  const pre='(?:'+PRE+JUNK+'){0,3}';
+  return '(?<![\\u05D0-\\u05EAA-Za-z0-9])'+pre+body+(whole?'(?![\\u05D0-\\u05EAA-Za-z0-9])':'');
+}
+function parse(q){
+  const parts=[];q.replace(/"([^"]+)"|(\S+)/g,(m,ph,w)=>{parts.push(ph?ph.trim().split(/\s+/):[w])});
+  return parts.filter(p=>p.join('').length);
+}
+function termRe(p,whole){return new RegExp(p.map((w,i)=>i?wordRe(w,true).replace(/^\(\?<!\[[^\]]+\]\)/,''):wordRe(w,whole&&p.length===1)).join('[\\s\\-־,.:;]+'),'g')}
+function snippet(t,res){
+  let first=-1;for(const r of res){r.lastIndex=0;const m=r.exec(t);if(m&&(first<0||m.index<first))first=m.index}
+  const a=Math.max(0,first-110),b=Math.min(t.length,first+190);
+  let s=t.slice(a,b).replace(/\s+/g,' ');
+  let h=esc(s);
+  for(const r of res){const rr=new RegExp(r.source.replace(/\(\?<!\[[^\]]+\]\)/,''),'g');h=h.replace(rr,m=>'\u0001'+m+'\u0002')}
+  return (a?'… ':'')+h.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>')+(b<t.length?' …':'');
+}
+function hebYear(y){
+  const L=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];
+  let n=y-5000,s='';for(const [v,c] of L)while(n>=v){s+=c;n-=v}
+  s=s.replace('יה','טו').replace('יו','טז');return s.length>1?s.slice(0,-1)+'"'+s.slice(-1):s+"'";
+}
+const bucketOf=k=>(k.charCodeAt(0)*31+(k.length>1?k.charCodeAt(1):0))%256;
+const pad=n=>String(n).padStart(3,'0');
+const cache=new Map();
+async function gz(url){
+  if(cache.has(url))return cache.get(url);
+  const p=fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.arrayBuffer()}).then(b=>{const u=new Uint8Array(b);if(u[0]===0x1f&&u[1]===0x8b)return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json();return JSON.parse(new TextDecoder().decode(b))});
+  cache.set(url,p);p.catch(()=>cache.delete(url));return p;
+}
+const keysCache=new Map();
+async function lookup(w,whole){
+  const k=clean(w).toLowerCase();if(k.length<2)return null;
+  const b=bucketOf(k),B=await gz(`idx/${pad(b)}.gz`);
+  const dec=s=>{const o=[];let c=0;for(const x of s.split(','))o.push(c+=+x);return o};
+  if(whole)return new Set(B[k]?dec(B[k]):[]);
+  if(!keysCache.has(b))keysCache.set(b,Object.keys(B));
+  const out=new Set();for(const key of keysCache.get(b))if(key.startsWith(k))for(const i of dec(B[key]))out.add(i);
+  return out;
+}
+let starts=[];
+function docOf(pid){let lo=0,hi=starts.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(starts[m][0]<=pid)lo=m;else hi=m-1}return starts[lo][1]}
+function drawShelf(){
+  const cnt={};D.docs.forEach(d=>{if(d.y>=5734&&d.y<=5787)cnt[d.y]=(cnt[d.y]||0)+1});
+  const max=Math.max(...Object.values(cnt));let h='';
+  for(let y=5734;y<=5787;y++){const c=cnt[y]||0;h+=`<div data-y="${y}" class="${yearF===y?'on':''}" style="height:${Math.max(2,c/max*100)}%" title="${hebYear(y)} · ${c} תשורות"></div>`}
+  $('#bars').innerHTML=h;
+  $('#axis').innerHTML=[5734,5750,5760,5770,5787].map((y,i,a)=>`<span style="${i===a.length-1?'left:0':'right:'+((y-5734+.5)/54*100).toFixed(1)+'%'}">${hebYear(y)}</span>`).join('');
+  $('#stats').innerHTML=[[D.docs.filter(d=>d.s==='T').length,'ב־teshura.com'],[D.docs.filter(d=>d.s==='D').length,'בדרייב (לפי שם)'],[D.full,'עם טקסט מלא'],[D.pages.toLocaleString('he'),'עמודים באינדקס']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+  $('#shelfcap').textContent=yearF?`מסונן לשנת ${hebYear(yearF)}. לחיצה נוספת מבטלת.`:'כל התשורות בקטלוג לפי שנה עברית. לחיצה על עמודה מסננת לשנה.';
+}
+const srcName={T:'teshura.com',D:'דרייב',C:'מכון אוצרות'};
+let runId=0,pending=[],RES=[];
+async function run(){
+  if(!D)return;const my=++runId;
+  const q=$('#q').value.trim(),mode=document.querySelector('[name=mode]:checked').value,whole=$('#whole').checked,src=$('#src').value;
+  const ok=d=>(!src||d.s===src)&&(!yearF||d.y===yearF);
+  const out=$('#out');
+  if(!q&&!yearF){$('#meta').textContent='הקלידו מילה או ביטוי.';out.innerHTML='';return}
+  const terms=parse(q);RES=terms.map(p=>termRe(p,whole));
+  if(mode==='title'||!q){
+    const hits=D.docs.filter(d=>ok(d)&&RES.every(r=>{r.lastIndex=0;return r.test(d.t+' '+(d.p||''))}));
+    $('#rh').textContent='תשורות לפי שם';$('#meta').textContent=`${hits.length} תשורות`;
+    out.innerHTML=hits.slice(0,300).map(d=>`<div class="doc"><h3><a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a><span class="tag">${srcName[d.s]}</span>${d.y?`<span class="tag">${hebYear(d.y)}</span>`:''}${d.n?`<span class="tag">טקסט מלא</span>`:''}</h3>${d.p?`<div class="cap">${esc(d.p)}</div>`:''}</div>`).join('')||'<div class="empty">לא נמצא.</div>';
+    return;
+  }
+  $('#rh').textContent='תוצאות בטקסט';$('#meta').textContent='מחפש…';out.innerHTML='';
+  let cand=null;
+  try{
+    for(const p of terms)for(const w of p){
+      const s=await lookup(w,whole&&p.length===1);if(s===null)continue;
+      cand=cand===null?s:new Set([...cand].filter(i=>s.has(i)));
+    }
+  }catch(e){if(my===runId)$('#meta').textContent='טעינת האינדקס נכשלה. נסו שוב.';return}
+  if(my!==runId)return;
+  const by=new Map();
+  for(const pid of cand||[]){const di=docOf(pid),d=D.docs[di];if(!ok(d))continue;if(!by.has(di))by.set(di,[]);by.get(di).push(pid-d.f+1)}
+  pending=[...by.entries()].sort((a,b)=>b[1].length-a[1].length);
+  const np=pending.reduce((a,b)=>a+b[1].length,0);
+  $('#meta').textContent=np?`עד ${np.toLocaleString('he')} עמודים ב־${pending.length} תשורות. מוצגות התשורות עם הכי הרבה עמודים מתאימים.`:'';
+  if(!np){out.innerHTML='<div class="empty">לא נמצא בטקסט המלא. אפשר לבטל "מילה שלמה", או לחפש בשמות התשורות.</div>';return}
+  more(my);
+}
+async function more(my){
+  const out=$('#out');$('#more')?.remove();
+  const batch=pending.splice(0,12);
+  const shards=await Promise.all([...new Set(batch.map(([di])=>D.docs[di].x))].map(x=>gz(`txt/${pad(x)}.gz`).then(j=>[x,j]))).catch(()=>null);
+  if(my!==runId)return;
+  if(!shards){out.insertAdjacentHTML('beforeend','<div class="empty">טעינת הטקסט נכשלה.</div>');return}
+  const S=Object.fromEntries(shards);
+  let html='';
+  for(const [di,pgs] of batch){
+    const d=D.docs[di],texts=S[d.x][d.k],ocr=new Set(d.o||[]);
+    const hits=pgs.sort((a,b)=>a-b).filter(p=>RES.every(r=>{r.lastIndex=0;return r.test(texts[p-1]||'')}));
+    if(!hits.length)continue;
+    html+=`<div class="doc"><h3><a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a>${d.y?`<span class="tag">${hebYear(d.y)}</span>`:''}<span class="tag">${hits.length} עמ'</span></h3>`+
+      hits.map((p,i)=>`<div class="hit" ${i>2?'hidden':''}><a class="pg" href="${esc(d.u)}#page=${p}" target="_blank" rel="noopener">עמ' ${p}</a><div class="snip">${snippet(texts[p-1],RES)}${ocr.has(p)?'<span class="ocr">(OCR)</span>':''}</div></div>`).join('')+
+      (hits.length>3?`<button class="more">עוד ${hits.length-3} עמודים</button>`:'')+'</div>';
+  }
+  out.insertAdjacentHTML('beforeend',html);
+  if(pending.length)out.insertAdjacentHTML('beforeend',`<button id="more" class="more">עוד תוצאות (${pending.length} תשורות)</button>`);
+  else if(!out.querySelector('.doc'))out.innerHTML='<div class="empty">לא נמצא ביטוי מדויק. נסו בלי מירכאות.</div>';
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();run()});
+document.querySelectorAll('.opts input,.opts select').forEach(el=>el.addEventListener('change',run));
+$('#bars').addEventListener('click',e=>{const y=+e.target.dataset.y;if(!y)return;yearF=yearF===y?null:y;drawShelf();run()});
+$('#out').addEventListener('click',e=>{const b=e.target.closest('.more');if(!b)return;if(b.id==='more'){more(runId);return}b.parentNode.querySelectorAll('.hit[hidden]').forEach(h=>h.hidden=false);b.remove()});
+fetch('catalog.json').then(r=>r.json()).then(j=>{D=j;starts=D.docs.map((d,i)=>[d.f,i]).filter(x=>x[0]!=null).sort((a,b)=>a[0]-b[0]);drawShelf();$('#built').textContent=D.built;$('#q').value='מענה';run()}).catch(()=>{$('#meta').textContent='טעינת הנתונים נכשלה.'});
+}
+</script>
