@@ -31,8 +31,9 @@ for t in tesh + extra:
                  's': t.get('src', 'T'), 'y': year(t['title']), 'k': key(t['url'])})
 for f in drive:
     p = f['path'].strip('/')
-    docs.append({'t': re.sub(r'\.pdf$', '', f['title'], flags=re.I).replace('�', ''), 'u': 'https://drive.google.com/file/d/%s/view' % f['id'],
-                 's': 'D', 'y': year(p.split('/')[0] if p else '', f['title']), 'p': p})
+    du = 'https://drive.google.com/file/d/%s/view' % f['id']
+    docs.append({'t': re.sub(r'\.pdf$', '', f['title'], flags=re.I).replace('�', ''), 'u': du,
+                 's': 'D', 'y': year(p.split('/')[0] if p else '', f['title']), 'p': p, 'k': key(du)})
 
 post = collections.defaultdict(list)
 pid = 0; shard = []; shard_bytes = 0; shard_no = 0; SHARD_MAX = 900_000
@@ -48,7 +49,7 @@ def up(s):
     except Exception: return '0000'
 for d, t in zip(docs, tesh + extra): d['_u'] = up(t.get('uploaded', ''))
 full = 0
-order = sorted((i for i, d in enumerate(docs) if 'k' in d and os.path.exists(f"{textd}/{d['k']}.json.gz")), key=lambda i: (docs[i]['_u'], docs[i]['k']))
+order = sorted((i for i, d in enumerate(docs) if 'k' in d and os.path.exists(f"{textd}/{d['k']}.json.gz")), key=lambda i: (docs[i].get('_u', '0000'), docs[i]['k']))
 for di in order:
     d = docs[di]
     pages = json.loads(gzip.decompress(open(f"{textd}/{d['k']}.json.gz", 'rb').read()))['pages']

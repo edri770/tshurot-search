@@ -155,7 +155,7 @@ function drawShelf(){
   for(let y=5734;y<=5787;y++){const c=cnt[y]||0;h+=`<div data-y="${y}" class="${yearF===y?'on':''}" style="height:${Math.max(2,c/max*100)}%" title="${hebYear(y)} · ${c} תשורות"></div>`}
   $('#bars').innerHTML=h;
   $('#axis').innerHTML=[5734,5750,5760,5770,5787].map((y,i,a)=>`<span style="${i===a.length-1?'left:0':'right:'+((y-5734+.5)/54*100).toFixed(1)+'%'}">${hebYear(y)}</span>`).join('');
-  $('#stats').innerHTML=[[D.docs.filter(d=>d.s==='T').length,'ב־teshura.com'],[D.docs.filter(d=>d.s==='D').length,'בדרייב (לפי שם)'],[D.full,'עם טקסט מלא'],[D.pages.toLocaleString('he'),'עמודים באינדקס']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+  $('#stats').innerHTML=[[D.docs.filter(d=>d.s==='T').length,'ב־teshura.com'],[D.docs.filter(d=>d.s==='D').length,'בדרייב'],[D.full,'עם טקסט מלא'],[D.pages.toLocaleString('he'),'עמודים באינדקס']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
   $('#shelfcap').textContent=yearF?`מסונן לשנת ${hebYear(yearF)}. לחיצה נוספת מבטלת.`:'כל התשורות בקטלוג לפי שנה עברית. לחיצה על עמודה מסננת לשנה.';
 }
 const srcName={T:'teshura.com',D:'דרייב',C:'מכון אוצרות'};

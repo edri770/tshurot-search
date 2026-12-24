@@ -45,6 +45,17 @@ jobs:
           git add catalog text
           git diff --cached --quiet || (git commit -m "Weekly update: new tshurot" && git push)
 
+      - name: Add removable Drive text (not committed)
+        # Text of Drive files the owner left open for download lives on the
+        # drive-open-text branch, outside main's history. Delete that branch to remove it.
+        run: |
+          if git fetch --depth 1 origin drive-open-text; then
+            git archive FETCH_HEAD text | tar -x
+            echo "Added $(git archive FETCH_HEAD text | tar -t | grep -c json.gz) Drive text files"
+          else
+            echo "No drive-open-text branch, building without it"
+          fi
+
       - name: Build search site
         run: |
           python3 tools/build_full.py text catalog _site
