@@ -1,6 +1,7 @@
 # Process all teshura.com PDFs that have no text JSON yet. Resumable.
 # usage: run_all.py LIST.json OUTDIR TMPDIR TOOLSDIR
-import json, sys, os, hashlib, time, subprocess, urllib.request, urllib.parse, threading, queue
+import json, sys, os, hashlib, time, subprocess, urllib.request, urllib.parse, threading, queue, socket
+socket.setdefaulttimeout(120)  # a site that stops answering must not hang the run
 lst, outd, tmpd, tools = sys.argv[1:5]
 os.makedirs(tmpd, exist_ok=True)
 items = json.load(open(lst))
