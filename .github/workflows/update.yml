@@ -29,7 +29,7 @@ jobs:
 
       - name: Refresh listings
         run: |
-          python3 tools/fetch_teshura.py catalog/teshura.json
+          python3 tools/fetch_teshura.py catalog/teshura.json || echo "teshura.com listing failed, keeping the previous one"
           python3 tools/crawl_drive.py catalog/drive.json || echo "Drive listing failed, keeping the previous one"
 
       - name: Extract text from new PDFs
